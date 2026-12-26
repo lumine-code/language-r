@@ -1,7 +1,8 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("language-r editing defaults", () => {
   let editor;
   beforeEach(async () => {
-    jasmine.useRealClock();
     await lumine.packages.activatePackage("language-source");
     await lumine.packages.activatePackage("language-r");
 
@@ -16,7 +17,7 @@ describe("language-r editing defaults", () => {
     const index = editor.getText().indexOf("data.frame");
     editor.setCursorBufferPosition(editor.getBuffer().positionForCharacterIndex(index + 2));
     editor.selectWordsContainingCursors();
-    expect(editor.getSelectedText()).toBe("data.frame");
+    assert.equal(editor.getSelectedText(), "data.frame");
   });
   it("keeps explicit user word-boundary overrides", () => {
     const options = { scopeSelector: ".source.r" };
@@ -25,7 +26,7 @@ describe("language-r editing defaults", () => {
       const index = editor.getText().indexOf("data.frame");
       editor.setCursorBufferPosition(editor.getBuffer().positionForCharacterIndex(index + 2));
       editor.selectWordsContainingCursors();
-      expect(editor.getSelectedText()).not.toBe("data.frame");
+      assert.notEqual(editor.getSelectedText(), "data.frame");
     } finally {
       lumine.config.unset("editor.nonWordCharacters", options);
     }

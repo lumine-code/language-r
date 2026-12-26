@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
@@ -29,11 +31,17 @@ describe("R highlight query locality", () => {
   it("preserves escape and empty-string scopes with a leaf capture", async () => {
     await setUp('escaped <- "line\\nnext"\nempty <- ""');
 
-    expect(editor.scopeDescriptorForBufferPosition([0, 16]).getScopesArray()).toContain(
-      "constant.character.escape.r",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([0, 16])
+        .getScopesArray()
+        .includes("constant.character.escape.r"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([1, 10]).getScopesArray()).toContain(
-      "string.quoted.double.r",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([1, 10])
+        .getScopesArray()
+        .includes("string.quoted.double.r"),
     );
   });
 
@@ -43,23 +51,24 @@ describe("R highlight query locality", () => {
     lines.push('"');
     await setUp(lines.join("\r\n"));
 
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
     const captures = await capturesForRows(3000, 3006);
-    expect(captures.length).toBeLessThanOrEqual(32);
+    assert.ok(captures.length <= 32);
     const escapes = captures.filter((capture) => capture.name === "constant.character.escape.r");
-    expect(escapes.length).toBe(6);
-    expect(
+    assert.equal(escapes.length, 6);
+    assert.equal(
       escapes.every(
         (capture) =>
           capture.node.startPosition.row >= 3000 && capture.node.startPosition.row < 3006,
       ),
-    ).toBe(true);
+      true,
+    );
 
     const query = fs.readFileSync(
-      path.join(__dirname, "..", "grammars", "r-highlights.scm"),
+      path.join(__dirname, "../..", "grammars", "r-highlights.scm"),
       "utf8",
     );
-    expect(query).toContain("(escape_sequence) @constant.character.escape.r");
-    expect(query).not.toContain("(string (string_content (escape_sequence)");
+    assert.ok(query.includes("(escape_sequence) @constant.character.escape.r"));
+    assert.ok(!query.includes("(string (string_content (escape_sequence)"));
   });
 });
